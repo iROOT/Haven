@@ -56,8 +56,9 @@
     </style>
 
     <style name="AlertDialogTheme" parent="ThemeOverlay.Material3Expressive.MaterialAlertDialog">
-        <item name="android:background">@color/md_theme_surface</item>
-        <item name="android:headerBackground">@color/md_theme_surface</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="android:headerBackground">@android:color/transparent</item>
         <item name="android:windowTitleStyle">@style/AlertDialogTitleTextStyle</item>
     </style>
 
@@ -128,12 +129,18 @@
         <item name="android:letterSpacing">0</item>
     </style>
 
-    <style name="Theme.Haven.Translucent.NoTitleBar" parent="Theme.Material3Expressive.Light.NoActionBar">
+    <style name="Theme.Haven.Translucent.NoTitleBar" parent="Theme.Material3Expressive.DayNight.NoActionBar">
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:colorBackgroundCacheHint">@null</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowAnimationStyle">@android:style/Animation</item>
+        <!-- Route dialogs shown from these (translucent) activities through the
+             DayNight-aware dialog theme with a transparent window background, so
+             they follow dark mode and don't paint an opaque rectangle around the
+             dialog card's shadow. -->
+        <item name="alertDialogTheme">@style/AlertDialogTheme</item>
+        <item name="android:alertDialogTheme">@style/AlertDialogTheme</item>
     </style>
 
     <style name="Theme.Teres" parent="Theme.AppCompat.NoActionBar">

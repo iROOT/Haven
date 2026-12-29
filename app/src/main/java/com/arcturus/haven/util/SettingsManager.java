@@ -80,6 +80,28 @@ public class SettingsManager {
         return mStorage.getBoolean(LocalStorageManager.PREF_CROSS_PROFILE_PICKER);
     }
 
+    public void setCrossProfileFolderPickerEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_CROSS_PROFILE_FOLDER_PICKER, enabled);
+        syncSettingsToProfileBool(LocalStorageManager.PREF_CROSS_PROFILE_FOLDER_PICKER, enabled);
+    }
+
+    public boolean getCrossProfileFolderPickerEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_CROSS_PROFILE_FOLDER_PICKER);
+    }
+
+    // Set the enabled state of cross-profile ADB/shell access (fork).
+    // When enabled, the work profile's DISALLOW_DEBUGGING_FEATURES restriction
+    // is cleared so shell (uid 2000 — adb and Shizuku in ADB mode) can manage
+    // the profile, e.g. silent `pm install --user <work>`. Default: off.
+    public void setCrossProfileAdbAccessEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_CROSS_PROFILE_ADB_ACCESS, enabled);
+        syncSettingsToProfileBool(LocalStorageManager.PREF_CROSS_PROFILE_ADB_ACCESS, enabled);
+    }
+
+    public boolean getCrossProfileAdbAccessEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_CROSS_PROFILE_ADB_ACCESS);
+    }
+
     // Set the blocked state of cross-profile contacts searching
     public void setBlockContactsSearchingEnabled(boolean enabled) {
         mStorage.setBoolean(LocalStorageManager.PREF_BLOCK_CONTACTS_SEARCHING, enabled);

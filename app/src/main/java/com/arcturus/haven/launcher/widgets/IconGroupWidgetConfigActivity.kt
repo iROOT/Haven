@@ -67,7 +67,7 @@ class IconGroupWidgetConfigActivity : ComponentActivity() {
                 .sortedBy { it.label.toString().lowercase() }
         }.getOrDefault(emptyList())
         if (launchables.isEmpty()) {
-            Toast.makeText(this, "No launchable apps are available", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.icon_group_no_launchable_apps), Toast.LENGTH_LONG).show()
             finish()
             return
         }

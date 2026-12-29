@@ -204,6 +204,37 @@ public class Utility {
                         photoPickerFilter,
                         DevicePolicyManager.FLAG_PARENT_CAN_ACCESS_MANAGED
                                 | DevicePolicyManager.FLAG_MANAGED_CAN_ACCESS_PARENT);
+
+                // The system Photo Picker probes cross-profile availability via
+                // PackageManager.queryIntentActivities() with a bare
+                // ACTION_PICK_IMAGES intent — unlike startActivity(), the
+                // framework does NOT inject CATEGORY_DEFAULT into query
+                // intents, so a filter requiring CATEGORY_DEFAULT never matches
+                // the probe and the picker reports "Access blocked by your IT
+                // admin" (CROSS_PROFILE_NOT_ALLOWED). Register category-less
+                // variants too. Additionally, when the caller passes a MIME
+                // type (image/*, video/*), a type-less filter does not match,
+                // so register a typed variant as well. (Diagnosis: Google AI +
+                // photopicker dex analysis, 2026-12-29.)
+                IntentFilter photoPickerProbeFilter = new IntentFilter(MediaStore.ACTION_PICK_IMAGES);
+                manager.addCrossProfileIntentFilter(
+                        adminComponent,
+                        photoPickerProbeFilter,
+                        DevicePolicyManager.FLAG_PARENT_CAN_ACCESS_MANAGED
+                                | DevicePolicyManager.FLAG_MANAGED_CAN_ACCESS_PARENT);
+
+                IntentFilter photoPickerTypedProbeFilter = new IntentFilter(MediaStore.ACTION_PICK_IMAGES);
+                try {
+                    photoPickerTypedProbeFilter.addDataType("image/*");
+                    photoPickerTypedProbeFilter.addDataType("video/*");
+                } catch (IntentFilter.MalformedMimeTypeException ignored) {
+                    // Keep the probe filters if a vendor rejects this wildcard MIME type.
+                }
+                manager.addCrossProfileIntentFilter(
+                        adminComponent,
+                        photoPickerTypedProbeFilter,
+                        DevicePolicyManager.FLAG_PARENT_CAN_ACCESS_MANAGED
+                                | DevicePolicyManager.FLAG_MANAGED_CAN_ACCESS_PARENT);
             }
 
             IntentFilter documentPickerFilter = new IntentFilter();
@@ -219,6 +250,33 @@ public class Utility {
             manager.addCrossProfileIntentFilter(
                     adminComponent,
                     documentPickerFilter,
+                    DevicePolicyManager.FLAG_PARENT_CAN_ACCESS_MANAGED
+                            | DevicePolicyManager.FLAG_MANAGED_CAN_ACCESS_PARENT);
+
+            // Legacy ACTION_PICK (old gallery/data pickers still used by some
+            // messengers and banks) is user-mediated as well, so the picker
+            // whitelist covers it when the setting is enabled. Available far
+            // below minSdk 28, no version guard needed.
+            IntentFilter legacyPickFilter = new IntentFilter();
+            legacyPickFilter.addAction(Intent.ACTION_PICK);
+            manager.addCrossProfileIntentFilter(
+                    adminComponent,
+                    legacyPickFilter,
+                    DevicePolicyManager.FLAG_PARENT_CAN_ACCESS_MANAGED
+                            | DevicePolicyManager.FLAG_MANAGED_CAN_ACCESS_PARENT);
+        }
+
+        // Folder picking is user-mediated as well, but unlike the pickers above
+        // it can grant a PERSISTENT access to a whole folder (if the calling
+        // app takes a persistable URI grant), so it is gated by its own
+        // setting, off by default. ACTION_OPEN_DOCUMENT_TREE is available far
+        // below minSdk 28, no version guard needed.
+        if (SettingsManager.getInstance().getCrossProfileFolderPickerEnabled()) {
+            IntentFilter folderPickerFilter = new IntentFilter();
+            folderPickerFilter.addAction(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            manager.addCrossProfileIntentFilter(
+                    adminComponent,
+                    folderPickerFilter,
                     DevicePolicyManager.FLAG_PARENT_CAN_ACCESS_MANAGED
                             | DevicePolicyManager.FLAG_MANAGED_CAN_ACCESS_PARENT);
         }
@@ -295,6 +353,17 @@ public class Utility {
         manager.clearUserRestriction(adminComponent, UserManager.DISALLOW_UNINSTALL_APPS);
 
         manager.addUserRestriction(adminComponent, UserManager.ALLOW_PARENT_PROFILE_APP_LINKING);
+
+        // Fork: cross-profile ADB/shell access. When the setting is enabled,
+        // clear DISALLOW_DEBUGGING_FEATURES so shell (uid 2000 — adb and Shizuku
+        // in ADB mode) may target the managed profile, enabling silent
+        // `pm install --user <work>` / `pm list packages --user <work>`.
+        // When disabled, restore the restriction. Default: off.
+        if (SettingsManager.getInstance().getCrossProfileAdbAccessEnabled()) {
+            manager.clearUserRestriction(adminComponent, UserManager.DISALLOW_DEBUGGING_FEATURES);
+        } else {
+            manager.addUserRestriction(adminComponent, UserManager.DISALLOW_DEBUGGING_FEATURES);
+        }
     }
 
     // Detect if the device is MIUI

@@ -18,6 +18,7 @@
         app:indicatorColor="?attr/colorPrimary"
         app:trackColor="?attr/colorSurfaceVariant"
         app:trackCornerRadius="4dp"
-        app:trackThickness="8dp" />
+        app:trackThickness="8dp"
+        app:trackStopIndicatorSize="0dp" />
 
 </LinearLayout>

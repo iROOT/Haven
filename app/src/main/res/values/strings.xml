@@ -73,6 +73,8 @@
     <string name="settings_cross_profile_file_chooser_desc">When enabled, you\'ll be able to browse / view / pick / copy files in Haven from main profile and vice-versa, ONLY through Documents UI (named Files or Documents on your launcher) or apps with Documents UI support (they only gain temporary access to files you choose in Documents UI), while still pertaining the filesystem isolation.</string>
     <string name="settings_cross_profile_picker">Allow file picking between profiles</string>
     <string name="settings_cross_profile_picker_desc">Lets apps request files from the other profile through Android\'s system pickers. Access is limited to files you choose and is off by default.</string>
+    <string name="settings_cross_profile_folder_picker">Allow folder access between profiles</string>
+    <string name="settings_cross_profile_folder_picker_desc">Lets apps request whole folders from the other profile through Android\'s folder picker. The app may keep access to the folder you choose, so enable this only if you need it. Off by default.</string>
     <string name="managed_restrictions_title">Managed restrictions: %1$s</string>
     <string name="managed_restrictions_none">This app does not publish editable managed restrictions.</string>
     <string name="managed_restrictions_unsupported">This restriction uses a nested format that Haven cannot edit yet.</string>
@@ -243,4 +245,9 @@
     <string name="settings_experience_mode_title">Experience mode</string>
     <string name="settings_experience_mode_pref_title">Haven experience mode</string>
     <string name="mode_isolation_disabled_hint">Isolation features are hidden in Launcher-only mode. Enable them in Experience mode settings.</string>
+
+    <!-- Cross-profile ADB access (fork): allow shell/adb to manage the work profile. -->
+    <string name="settings_cross_profile_adb_access">ADB access to work profile</string>
+    <string name="settings_cross_profile_adb_access_desc">Allow ADB and shell to manage the work profile by clearing the no-debugging-features restriction, enabling silent installs via adb. Off by default.</string>
+    <string name="icon_group_no_launchable_apps">No launchable apps are available</string>
 </resources>

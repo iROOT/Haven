@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.preference.PreferenceScreen
-    xmlns:android="http://schemas.android.com/apk/res/android">
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <androidx.preference.Preference
         android:key="settings_experience_mode"
@@ -17,7 +18,20 @@
         <androidx.preference.CheckBoxPreference
             android:key="settings_cross_profile_picker"
             android:title="@string/settings_cross_profile_picker"
-            android:summary="@string/settings_cross_profile_picker_desc" />
+            android:summary="@string/settings_cross_profile_picker_desc"
+            app:singleLineTitle="false" />
+
+        <androidx.preference.CheckBoxPreference
+            android:key="settings_cross_profile_folder_picker"
+            android:title="@string/settings_cross_profile_folder_picker"
+            android:summary="@string/settings_cross_profile_folder_picker_desc"
+            app:singleLineTitle="false" />
+
+        <androidx.preference.CheckBoxPreference
+            android:key="settings_cross_profile_adb_access"
+            android:title="@string/settings_cross_profile_adb_access"
+            android:summary="@string/settings_cross_profile_adb_access_desc"
+            app:singleLineTitle="false" />
 
         <androidx.preference.CheckBoxPreference
             android:key="settings_block_contacts_searching"

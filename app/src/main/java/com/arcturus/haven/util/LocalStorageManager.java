@@ -13,6 +13,8 @@ public class LocalStorageManager {
     public static final String PREF_AUTO_FREEZE_LIST_WORK_PROFILE = "auto_freeze_list_work_profile";
     public static final String PREF_CROSS_PROFILE_FILE_CHOOSER = "cross_profile_file_chooser";
     public static final String PREF_CROSS_PROFILE_PICKER = "cross_profile_picker";
+    public static final String PREF_CROSS_PROFILE_FOLDER_PICKER = "cross_profile_folder_picker";
+    public static final String PREF_CROSS_PROFILE_ADB_ACCESS = "cross_profile_adb_access";
     public static final String PREF_AUTH_KEY = "auth_key";
     public static final String PREF_AUTH_NONCES = "auth_nonces";
     public static final String PREF_AUTO_FREEZE_SERVICE = "auto_freeze_service";

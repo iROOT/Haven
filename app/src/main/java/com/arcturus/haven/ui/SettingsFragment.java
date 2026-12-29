@@ -20,6 +20,7 @@ import androidx.preference.CheckBoxPreference;
 import androidx.preference.DropDownPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceGroup;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -41,6 +42,8 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private static final String SETTINGS_PATREON = "settings_patreon";
     private static final String SETTINGS_CROSS_PROFILE_FILE_CHOOSER = "settings_cross_profile_file_chooser";
     private static final String SETTINGS_CROSS_PROFILE_PICKER = "settings_cross_profile_picker";
+    private static final String SETTINGS_CROSS_PROFILE_FOLDER_PICKER = "settings_cross_profile_folder_picker";
+    private static final String SETTINGS_CROSS_PROFILE_ADB_ACCESS = "settings_cross_profile_adb_access";
     private static final String SETTINGS_BLOCK_CONTACTS_SEARCHING = "settings_block_contacts_searching";
     private static final String SETTINGS_AUTO_FREEZE_SERVICE = "settings_auto_freeze_service";
     private static final String SETTINGS_AUTO_FREEZE_DELAY = "settings_auto_freeze_delay";
@@ -54,6 +57,8 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
 
     private CheckBoxPreference mPrefCrossProfileFileChooser = null;
     private CheckBoxPreference mPrefCrossProfilePicker = null;
+    private CheckBoxPreference mPrefCrossProfileFolderPicker = null;
+    private CheckBoxPreference mPrefCrossProfileAdbAccess = null;
     private CheckBoxPreference mPrefBlockContactsSearching = null;
     private CheckBoxPreference mPrefAutoFreezeService = null;
     private CheckBoxPreference mPrefSkipForeground = null;
@@ -74,6 +79,11 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     @Override
     public void onCreatePreferences(Bundle bundle, String s) {
         addPreferencesFromResource(R.xml.preferences_settings);
+        // Localized settings titles are often long and would otherwise be
+        // truncated to a single line (the preference title layout sets
+        // singleLine + marquee ellipsize). Allow every title to wrap onto
+        // multiple lines so nothing is cut off, regardless of font scaling.
+        setMultiLineTitles(getPreferenceScreen());
         mServiceWork = IHavenService.Stub.asInterface(
                 getActivity().getIntent().getBundleExtra("extras").getBinder("profile_service"));
 
@@ -114,6 +124,12 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         mPrefCrossProfilePicker = (CheckBoxPreference) findPreference(SETTINGS_CROSS_PROFILE_PICKER);
         mPrefCrossProfilePicker.setChecked(mManager.getCrossProfilePickerEnabled());
         mPrefCrossProfilePicker.setOnPreferenceChangeListener(this);
+        mPrefCrossProfileFolderPicker = (CheckBoxPreference) findPreference(SETTINGS_CROSS_PROFILE_FOLDER_PICKER);
+        mPrefCrossProfileFolderPicker.setChecked(mManager.getCrossProfileFolderPickerEnabled());
+        mPrefCrossProfileFolderPicker.setOnPreferenceChangeListener(this);
+        mPrefCrossProfileAdbAccess = (CheckBoxPreference) findPreference(SETTINGS_CROSS_PROFILE_ADB_ACCESS);
+        mPrefCrossProfileAdbAccess.setChecked(mManager.getCrossProfileAdbAccessEnabled());
+        mPrefCrossProfileAdbAccess.setOnPreferenceChangeListener(this);
         mPrefBlockContactsSearching = (CheckBoxPreference) findPreference(SETTINGS_BLOCK_CONTACTS_SEARCHING);
         mPrefBlockContactsSearching.setChecked(mManager.getBlockContactsSearchingEnabled());
         mPrefBlockContactsSearching.setOnPreferenceChangeListener(this);
@@ -146,6 +162,26 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         ActivityManager am = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
         if (am.isLowRamDevice()) {
             mPrefCrossProfileFileChooser.setEnabled(false);
+        }
+    }
+
+    /**
+     * Recursively allows every preference title to wrap onto multiple lines.
+     * The default preference title layout constrains the title to a single
+     * line with a marquee ellipsis, which truncates long localized titles.
+     * Calling {@link Preference#setSingleLineTitle(boolean)} with {@code false}
+     * flips the internal "has attribute" flag so {@code onBindViewHolder}
+     * invokes {@code TextView.setSingleLine(false)}, letting the title wrap.
+     * This covers every entry on the screen (and any added later) without
+     * depending on which style attribute each preference type resolves.
+     */
+    private void setMultiLineTitles(PreferenceGroup group) {
+        for (int i = 0; i < group.getPreferenceCount(); i++) {
+            Preference pref = group.getPreference(i);
+            pref.setSingleLineTitle(false);
+            if (pref instanceof PreferenceGroup) {
+                setMultiLineTitles((PreferenceGroup) pref);
+            }
         }
     }
 
@@ -236,6 +272,12 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
             return true;
         } else if (preference == mPrefCrossProfilePicker) {
             mManager.setCrossProfilePickerEnabled((boolean) newState);
+            return true;
+        } else if (preference == mPrefCrossProfileFolderPicker) {
+            mManager.setCrossProfileFolderPickerEnabled((boolean) newState);
+            return true;
+        } else if (preference == mPrefCrossProfileAdbAccess) {
+            mManager.setCrossProfileAdbAccessEnabled((boolean) newState);
             return true;
         } else if (preference == mPrefBlockContactsSearching) {
             mManager.setBlockContactsSearchingEnabled((boolean) newState);
